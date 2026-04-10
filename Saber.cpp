@@ -52,11 +52,11 @@ std::atomic<float> ankleAngle{ 18.0f };
 
 MedianFilter<double> AngleMedianFilter(9);//对大腿角度中值滤波
 MedianFilter<double> VelMedianFilter(9);//对大腿角速度中值滤波
-LowPassFilter AngleLPFilter(0.07);//对大腿角度的低通滤波
-LowPassFilter VelLPFilter(0.07);//对大腿角速度的低通滤波
+LowPassFilter AngleLPFilter(0.02);//对大腿角度的低通滤波
+LowPassFilter VelLPFilter(0.02);//对大腿角速度的低通滤波
 
-LowPassFilter KneeLPFilter(0.25);//对膝关节角度的低通滤波
-LowPassFilter AnkleLPFilter(0.25);//对踝关节角度的低通滤波
+LowPassFilter KneeLPFilter(0.3);//对膝关节角度的低通滤波
+LowPassFilter AnkleLPFilter(0.3);//对踝关节角度的低通滤波
 /*==================================================================================================*/
 
 // 行走状态枚举
