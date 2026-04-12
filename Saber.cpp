@@ -110,7 +110,7 @@ unique_ptr<SensorDataConsumer> g_consumer;
 // 文件写入相关（在消费者线程中使用，无需额外锁）
 ofstream g_csvFile;
 once_flag g_fileInitFlag;
-const char* CSV_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\传感器数据\sensor_data_phase_9.csv)";//保存数据的路径
+const char* CSV_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\传感器数据\sensor_data_phase_10.csv)";//保存数据的路径
 //const wchar_t* CSV_PATH = LR"(D:\Robotic\下肢假肢\毕业设计\传感器\数据\sensor_data.csv)";//保存数据的路径,使用宽字符路径，防止中文编码错误
 const char* Knee_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\映射的DMP相位轨迹\phase_knee.csv)";
 const char* Ankle_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\映射的DMP相位轨迹\phase_ankle.csv)";
@@ -304,13 +304,13 @@ std::string getCurrentTimestamp() {
 }
 
 
-const char* kCsvPath_target_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_knee_data_9.csv)";   // 生成的目标数据集
-const char* kCsvPath_test_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_knee_9.csv)";   // 生成的测试数据集
-const char* kCsvPath_Torque_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_knee_9.csv)";   // 生成力矩数据集
+const char* kCsvPath_target_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_knee_data_10.csv)";   // 生成的目标数据集
+const char* kCsvPath_test_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_knee_10.csv)";   // 生成的测试数据集
+const char* kCsvPath_Torque_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_knee_10.csv)";   // 生成力矩数据集
 
-const char* kCsvPath_target_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_ankle_data_9.csv)";   // 生成的目标数据集
-const char* kCsvPath_test_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_ankle_9.csv)";   // 生成的测试数据集
-const char* kCsvPath_Torque_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_ankle_9.csv)";   // 生成力矩数据集
+const char* kCsvPath_target_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_ankle_data_10.csv)";   // 生成的目标数据集
+const char* kCsvPath_test_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_ankle_10.csv)";   // 生成的测试数据集
+const char* kCsvPath_Torque_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_ankle_10.csv)";   // 生成力矩数据集
 
 /*===================================================================================================*/
 
@@ -321,9 +321,9 @@ const char* kCsvPath_Torque_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系�
 
 int main() {
 
-    //KvaserLeg kvaser(0);
-    //uint8_t motor_knee = 0x01;
-    //uint8_t motor_ankle = 0x02;
+    KvaserLeg kvaser(0);
+    uint8_t motor_knee = 0x01;
+    uint8_t motor_ankle = 0x02;
 
     /*===================================================================================================*/
 
@@ -391,12 +391,12 @@ int main() {
     /*===================================================================================================*/
 
     std::ofstream fout1(kCsvPath_target_knee);
-    //std::ofstream fout2(kCsvPath_test_knee);
-    //std::ofstream fout3(kCsvPath_Torque_knee);
+    std::ofstream fout2(kCsvPath_test_knee);
+    std::ofstream fout3(kCsvPath_Torque_knee);
 
     std::ofstream fout4(kCsvPath_target_ankle);
-    //std::ofstream fout5(kCsvPath_test_ankle);
-    //std::ofstream fout6(kCsvPath_Torque_ankle);
+    std::ofstream fout5(kCsvPath_test_ankle);
+    std::ofstream fout6(kCsvPath_Torque_ankle);
 
     //检测文件
     if (!fout1) {
@@ -404,38 +404,38 @@ int main() {
         return 1;
     }
 
-    //if (!fout2) {
-    //    std::cerr << "无法创建文件: " << kCsvPath_test_knee << '\n';
-    //    return 1;
-    //}
+    if (!fout2) {
+        std::cerr << "无法创建文件: " << kCsvPath_test_knee << '\n';
+        return 1;
+    }
 
-    //if (!fout3) {
-    //    std::cerr << "无法创建文件: " << kCsvPath_Torque_knee << '\n';
-    //    return 1;
-    //}
+    if (!fout3) {
+        std::cerr << "无法创建文件: " << kCsvPath_Torque_knee << '\n';
+        return 1;
+    }
 
     if (!fout4) {
         std::cerr << "无法创建文件: " << kCsvPath_target_ankle << '\n';
         return 1;
     }
 
-    //if (!fout5) {
-    //    std::cerr << "无法创建文件: " << kCsvPath_test_ankle << '\n';
-    //    return 1;
-    //}
+    if (!fout5) {
+        std::cerr << "无法创建文件: " << kCsvPath_test_ankle << '\n';
+        return 1;
+    }
 
-    //if (!fout6) {
-    //    std::cerr << "无法创建文件: " << kCsvPath_Torque_ankle << '\n';
-    //    return 1;
-    //}
+    if (!fout6) {
+        std::cerr << "无法创建文件: " << kCsvPath_Torque_ankle << '\n';
+        return 1;
+    }
 
     // 写表头
     fout1 << "t,y\n";
-    //fout2 << "t,y\n";
-    //fout3 << "t,y\n";
+    fout2 << "t,y\n";
+    fout3 << "t,y\n";
     fout4 << "t,y\n";
-    //fout5 << "t,y\n";
-    //fout6 << "t,y\n";
+    fout5 << "t,y\n";
+    fout6 << "t,y\n";
 
     /*==========================================================================================*/
 
@@ -544,8 +544,8 @@ int main() {
         
         last_time = timer.elapsed();
 
-        //kvaser.GetPos(motor_knee, &current_angle_knee);//获取膝关节当前角度
-        //kvaser.GetPos(motor_ankle, &current_angle_ankle);//获取踝关节当前角度
+        kvaser.GetPos(motor_knee, &current_angle_knee);//获取膝关节当前角度
+        kvaser.GetPos(motor_ankle, &current_angle_ankle);//获取踝关节当前角度
 
         ////安全控制
         //if (std::abs(target_angle_knee - current_angle_knee) > 20.0) { // 跟踪误差超过20度
@@ -569,18 +569,18 @@ int main() {
         //输出力矩计算
 
         //PID计算
-        //Output_knee = PID_knee.computePosition(target_angle_knee, current_angle_knee, det_t);
-        //Output_ankle = PID_ankle.computePosition(target_angle_ankle, current_angle_ankle, det_t);
-        //kvaser.SndTrqCmd(motor_knee, Output_knee);
-        //kvaser.SndTrqCmd(motor_ankle, Output_ankle);
+        Output_knee = PID_knee.computePosition(target_angle_knee, current_angle_knee, det_t);
+        Output_ankle = PID_ankle.computePosition(target_angle_ankle, current_angle_ankle, det_t);
+        kvaser.SndTrqCmd(motor_knee, Output_knee);
+        kvaser.SndTrqCmd(motor_ankle, Output_ankle);
 
         fout1 << std::fixed << std::setprecision(6) << t << ',' << target_angle_knee << '\n';//记录更新的目标角度
-        //fout3 << std::fixed << std::setprecision(6) << t << ',' << Output_knee << '\n';//记录更新的输出力矩
-        //fout2 << std::fixed << std::setprecision(6) << t << ',' << current_angle_knee << '\n';//记录更新的当前角度
+        fout3 << std::fixed << std::setprecision(6) << t << ',' << Output_knee << '\n';//记录更新的输出力矩
+        fout2 << std::fixed << std::setprecision(6) << t << ',' << current_angle_knee << '\n';//记录更新的当前角度
 
         fout4 << std::fixed << std::setprecision(6) << t << ',' << target_angle_ankle << '\n';//记录更新的目标角度
-        //fout6 << std::fixed << std::setprecision(6) << t << ',' << Output_ankle << '\n';//记录更新的输出力矩
-        //fout5 << std::fixed << std::setprecision(6) << t << ',' << current_angle_ankle << '\n';//记录更新的当前角度
+        fout6 << std::fixed << std::setprecision(6) << t << ',' << Output_ankle << '\n';//记录更新的输出力矩
+        fout5 << std::fixed << std::setprecision(6) << t << ',' << current_angle_ankle << '\n';//记录更新的当前角度
 
         //kvaser.GetTrq(motor_knee, &Trq);
         //std::cout << "力矩值：" << Trq << std::endl;
@@ -603,33 +603,33 @@ int main() {
 
     timeEndPeriod(1);//关闭1ms粒度
 
-    //kvaser.SndPosCmd(motor_knee, 0);
-    //kvaser.SndPosCmd(motor_ankle, 0);
+    kvaser.SndPosCmd(motor_knee, 0);
+    kvaser.SndPosCmd(motor_ankle, 0);
 
-    //if (kvaser.WaitForPosReached(motor_knee, 0)) {
-    //    // 到位后停止电机
-    //    kvaser.StopMotor(motor_knee);
-    //    std::cout << "膝关节电机已停止" << std::endl;
-    //}
-    //else {
-    //    std::cout << "响应超时" << std::endl;
-    //}
+    if (kvaser.WaitForPosReached(motor_knee, 0)) {
+        // 到位后停止电机
+        kvaser.StopMotor(motor_knee);
+        std::cout << "膝关节电机已停止" << std::endl;
+    }
+    else {
+        std::cout << "响应超时" << std::endl;
+    }
 
-    //if (kvaser.WaitForPosReached(motor_ankle, 0)) {
-    //    // 到位后停止电机
-    //    kvaser.StopMotor(motor_ankle);
-    //    std::cout << "踝关节电机已停止" << std::endl;
-    //}
-    //else {
-    //    std::cout << "响应超时" << std::endl;
-    //}
+    if (kvaser.WaitForPosReached(motor_ankle, 0)) {
+        // 到位后停止电机
+        kvaser.StopMotor(motor_ankle);
+        std::cout << "踝关节电机已停止" << std::endl;
+    }
+    else {
+        std::cout << "响应超时" << std::endl;
+    }
 
     fout1.close();
-    //fout2.close();
-    //fout3.close();
+    fout2.close();
+    fout3.close();
     fout4.close();
-    //fout5.close();
-    //fout6.close();
+    fout5.close();
+    fout6.close();
 
     // 停止服务器
     if (tcpServer) {
