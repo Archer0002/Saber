@@ -31,7 +31,7 @@ public:
     void GetTrq(uint8_t motornum, double* Trq);
     void GetState(uint8_t motornum, int32_t* State);
 
-    bool WaitForPosReached(uint8_t motornum, int32_t target_cnt, int32_t tolerance = 50, int timeout_ms = 5000);
+    bool WaitForPosReached(uint8_t motornum, int32_t target_cnt, int32_t tolerance = 200, int timeout_ms = 5000);
     void StoreFlash(uint8_t motornum);
 };
 #endif

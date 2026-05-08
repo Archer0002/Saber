@@ -59,7 +59,7 @@ std::vector<double> RBFNetwork::getHiddenOutputs(const std::vector<double>& x) {
 // 更新权重（基于梯度下降）
 void RBFNetwork::updateWeights(const std::vector<double>& h, double error, double learning_factor) {
     for (int i = 0; i < hidden_num; i++) {
-        weights[i] += eta_w * learning_factor * error * h[i];
+        weights[i] += eta_w * error * h[i];
     }
 }
 
@@ -72,7 +72,14 @@ void RBFNetwork::updateCentersWidths(const std::vector<double>& x, const std::ve
             centers[i * input_dim + j] += eta_c * error * weights[i] * h[i] *
                 diff / (widths[i] * widths[i]);
         }
-        widths[i] += eta_b * error * weights[i] * h[i];
+        // 宽度更新（补上正确的距离项）
+        double dist_sq = 0.0;
+        for (int j = 0; j < input_dim; j++) {
+            double diff = x[j] - centers[i * input_dim + j];
+            dist_sq += diff * diff;
+        }
+
+        widths[i] += eta_b * error * weights[i] * h[i] * dist_sq / (widths[i] * widths[i] * widths[i]);
         widths[i] = std::max(widths[i], 0.1);  // 防止宽度过小
     }
 }

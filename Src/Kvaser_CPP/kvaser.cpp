@@ -92,6 +92,7 @@ int Kvaser::canRelease() {
 /*发送 can 消息*/
 //阻塞式，等待发送成功
 int Kvaser::canSend(CANMessage& Tx) {
+    std::lock_guard<std::mutex> lock(can_mutex_);
     status = canWriteWait(handle, Tx.COB_ID, Tx.Byte, Tx.DLC, 0, 100);
     if (checkStatus("canWriteWait")) {
         return EXIT_FAILURE;
@@ -100,11 +101,13 @@ int Kvaser::canSend(CANMessage& Tx) {
 }
 //非阻塞式，不等待
 void Kvaser::canSendQuick(CANMessage& Tx) {
+    std::lock_guard<std::mutex> lock(can_mutex_);
     canWrite(handle, Tx.COB_ID, Tx.Byte, Tx.DLC, 0);
 }
 /*读取 can 通道返回数据*/
 //阻塞式，接受特定ID的消息
 int Kvaser::canReceive(CANMessage& Rx) {
+    std::lock_guard<std::mutex> lock(can_mutex_);
     if (canReadSpecific(handle, Rx.COB_ID, Rx.Byte, &(Rx.DLC), NULL, NULL) == canOK)
         return EXIT_SUCCESS;
     else
@@ -112,6 +115,7 @@ int Kvaser::canReceive(CANMessage& Rx) {
 }
 //轮询状态（非阻塞）
 int Kvaser::canReceiveQuick(CANMessage& Rx) {
+    std::lock_guard<std::mutex> lock(can_mutex_);
     return canRead(handle, &Rx.COB_ID, Rx.Byte, &(Rx.DLC), NULL, NULL) == canOK ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 /*检查 can 通道状态*/

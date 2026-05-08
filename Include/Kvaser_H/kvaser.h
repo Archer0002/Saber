@@ -1,4 +1,4 @@
-#ifndef KVASER_H
+﻿#ifndef KVASER_H
 #define KVASER_H
 
 //C system headers
@@ -7,6 +7,7 @@
 //C++ standard library headers
 #include <iostream>
 #include <cstring>
+#include <mutex>
 
 //other libraries' headers
 #include "canlib.h"
@@ -24,6 +25,9 @@ protected:
     canStatus status;
     CANMessage Tx = { 0x000,8,{0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00} };
     CANMessage Rx = { 0x000,8,{0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00} };
+
+    // 保护对底层 canlib 的并发访问
+    mutable std::mutex can_mutex_;
 
 public:
     Kvaser();

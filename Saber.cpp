@@ -29,6 +29,7 @@
 #include "KvaserLeg.h"
 #include "HighPrecisionTimer.h"
 #include "RBFAdaptiveController.h"
+#include "AsyncCANManager.h"
 #include <sstream>
 #include <vector>
 #include <algorithm>
@@ -58,6 +59,11 @@ LowPassFilter VelLPFilter(0.02);//对大腿角速度的低通滤波
 
 LowPassFilter KneeLPFilter(0.03);//对膝关节角度的低通滤波
 LowPassFilter AnkleLPFilter(0.03);//对踝关节角度的低通滤波
+
+LowPassFilter omega_knee_filter(0.02);   // 角速度滤波，时间常数 0.02s
+//LowPassFilter alpha_knee_filter(0.03);   // 角加速度滤波，时间常数 0.03s
+LowPassFilter omega_ankle_filter(0.02);
+//LowPassFilter alpha_ankle_filter(0.03);
 /*==================================================================================================*/
 
 // 行走状态枚举
@@ -111,7 +117,7 @@ unique_ptr<SensorDataConsumer> g_consumer;
 // 文件写入相关（在消费者线程中使用，无需额外锁）
 ofstream g_csvFile;
 once_flag g_fileInitFlag;
-const char* CSV_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\传感器数据\sensor_data_phase_12.csv)";//保存数据的路径
+const char* CSV_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\传感器数据\sensor_data_phase_14.csv)";//保存数据的路径
 //const wchar_t* CSV_PATH = LR"(D:\Robotic\下肢假肢\毕业设计\传感器\数据\sensor_data.csv)";//保存数据的路径,使用宽字符路径，防止中文编码错误
 const char* Knee_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\映射的DMP相位轨迹\phase_knee_pro.csv)";
 const char* Ankle_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\映射的DMP相位轨迹\phase_ankle_pro.csv)";
@@ -304,13 +310,17 @@ std::string getCurrentTimestamp() {
 }
 
 
-const char* kCsvPath_target_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_knee_data_12.csv)";   // 生成的目标数据集
-const char* kCsvPath_test_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_knee_12.csv)";   // 生成的测试数据集
-const char* kCsvPath_Torque_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_knee_12.csv)";   // 生成力矩数据集
+const char* kCsvPath_target_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_knee_data_14.csv)";   // 生成的目标数据集
+const char* kCsvPath_test_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_knee_14.csv)";   // 生成的测试数据集
+const char* kCsvPath_Torque_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_knee_14.csv)";   // 生成力矩数据集
 
-const char* kCsvPath_target_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_ankle_data_12.csv)";   // 生成的目标数据集
-const char* kCsvPath_test_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_ankle_12.csv)";   // 生成的测试数据集
-const char* kCsvPath_Torque_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_ankle_12.csv)";   // 生成力矩数据集
+const char* kCsvPath_target_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_ankle_data_14.csv)";   // 生成的目标数据集
+const char* kCsvPath_test_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_ankle_14.csv)";   // 生成的测试数据集
+const char* kCsvPath_Torque_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_ankle_14.csv)";   // 生成力矩数据集
+
+const char* kCsvPath_Differentiator = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Differentiator_4.csv)";   // 记录后向差分所得出的角速度和角加速度数据集
+const char* kCsvPath_ControlValue = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\ControlValue_2.csv)";   // 记录控制器控制量的各个组成部分的数据集
+
 
 /*===================================================================================================*/
 
@@ -324,8 +334,14 @@ int main() {
     KvaserLeg kvaser(0);
     uint8_t motor_knee = 0x01;
     uint8_t motor_ankle = 0x02;
+	// 启动异步CAN管理器，持续获取电机状态
+    AsyncCANManager canManager(&kvaser, motor_knee, motor_ankle);
+    if (!canManager.start(200.0)) {   // 200 Hz 请求频率
+        std::cerr << "启动异步CAN管理器失败" << std::endl;
+        return 1;
+    }
 
-    /*===================================================================================================*/
+    /*===========================================调整电机校零========================================================*/
 
     //double knee_pos = 0;//85，相对于出厂设置的角度
     //double ankle_pos = 0;//130，相对于出厂设置的角度
@@ -398,6 +414,9 @@ int main() {
     std::ofstream fout5(kCsvPath_test_ankle);
     std::ofstream fout6(kCsvPath_Torque_ankle);
 
+    std::ofstream fout7(kCsvPath_Differentiator);
+    std::ofstream fout8(kCsvPath_ControlValue);
+
     //检测文件
     if (!fout1) {
         std::cerr << "无法创建文件: " << kCsvPath_target_knee << '\n';
@@ -429,6 +448,16 @@ int main() {
         return 1;
     }
 
+    if (!fout7) {
+        std::cerr << "无法创建文件: " << kCsvPath_Differentiator << '\n';
+        return 1;
+    }
+
+    if (!fout8) {
+        std::cerr << "无法创建文件: " << kCsvPath_ControlValue << '\n';
+        return 1;
+    }
+
     // 写表头
     fout1 << "t,y\n";
     fout2 << "t,y\n";
@@ -436,6 +465,8 @@ int main() {
     fout4 << "t,y\n";
     fout5 << "t,y\n";
     fout6 << "t,y\n";
+    fout7 << "t,omega_knee,omega_ankle\n";
+    fout8 << "t,u_equivalent,u_compensation,u_robust\n";
 
     /*==========================================================================================*/
 
@@ -448,27 +479,64 @@ int main() {
     const double targetFrequency = 200.0;       // 目标循环频率：200Hz
     const double interval = 1.0 / targetFrequency;  // 单次循环间隔：5ms（0.005秒）
 
-    //参数配置
+    /*==========================================================================================*/
 
-    PIDController PID_knee(0, 0, 0);//初始化
-    PID_knee.setPID(30, 0, 0.5);//设置Kp= 8, Ki = 0.8, Kd = 0.2
-    PID_knee.setOutputLimits(110, -110);//设置输出限幅
+    //PID参数配置
 
-    PIDController PID_ankle(0, 0, 0);//初始化
-    PID_ankle.setPID(30, 0, 0.5);//设置Kp= 8, Ki = 0.8, Kd = 0.2
-    PID_ankle.setOutputLimits(110, -110);//设置输出限幅
+    //PIDController PID_knee(0, 0, 0);//初始化
+    //PID_knee.setPID(30, 0, 0.5);//设置Kp= 30, Ki = 0, Kd = 0.5
+    //PID_knee.setOutputLimits(110, -110);//设置输出限幅
+
+    //PIDController PID_ankle(0, 0, 0);//初始化
+    //PID_ankle.setPID(30, 0, 0.5);//设置Kp= 30, Ki = 0, Kd = 0.5
+    //PID_ankle.setOutputLimits(110, -110);//设置输出限幅
+
+    /*==========================================================================================*/
+    
+    //RBF参数配置
+
+    RBFAdaptiveController knee_RBFcontroller(15,     // RBF隐层节点数
+        3.0,   // 滑模增益 k
+        1.0,   // 滑模面系数 lambda
+        0.35,    // 自适应学习率 gamma
+        1.0,    // 鲁棒项增益 eta
+        0.2,    // 饱和函数边界层 phi
+		70,     // 角度最大值（用于输入归一化）
+		300      // 角速度最大值（用于输入归一化）
+    );
+    RBFAdaptiveController ankle_RBFcontroller(15,     // RBF隐层节点数
+        2.0,   // 滑模增益 k
+        1.0,   // 滑模面系数 lambda
+        0.2,    // 自适应学习率 gamma
+        1.0,    // 鲁棒项增益 eta
+        0.2,    // 饱和函数边界层 phi
+		15,     // 角度最大值（用于输入归一化）
+		60      // 角速度最大值（用于输入归一化）
+    );
+
+    /*==========================================================================================*/
 
     uint64_t num = 0;//循环计数
     double t = 0;//时间参数
+
     double target_angle_knee = 0;//膝关节目标角度
+	double last_target_angle_knee = 0;//上次膝关节目标角度
     double target_angle_ankle = 0;//踝关节目标角度
+	double last_target_angle_ankle = 0;//上次踝关节目标角度
+	double target_omega_knee = 0;//膝关节目标角速度
+	double last_target_omega_knee = 0;//上次膝关节目标角速度
+	double target_omega_ankle = 0;//踝关节目标角速度
+	double last_target_omega_ankle = 0;//上次踝关节目标角速度
+	double target_alpha_knee = 0;//膝关节目标角加速度
+	double target_alpha_ankle = 0;//踝关节目标角加速度
+
     double current_angle_knee = 0;//膝关节当前角度
     double current_angle_ankle = 0;//踝关节当前角度
+	double current_omega_knee = 0;//膝关节当前角速度
+	double current_omega_ankle = 0;//踝关节当前角速度
 
     double Output_knee = 0;//调控膝关节输出值
     double Output_ankle = 0;//调控踝关节输出值
-
-    //double Trq = 0;
 
     double current_time = 0.0;
     double last_time = 0.0;
@@ -534,15 +602,6 @@ int main() {
     /*==========================================================================================*/
 
     while (running) {
-
-        //if (!button) {
-        //    target_angle_knee = 0;
-        //    target_angle_ankle = 0;
-        //}
-        //else {
-        //    target_angle_knee = 0.8 * KneeLPFilter.filter (g_kneeAngle.load ());//计算膝关节目标角度值
-        //    target_angle_ankle = 0.5 * AnkleLPFilter.filter (g_ankleAngle.load ());//计算踝关节目标角度值
-        //}
         
         last_time = timer.elapsed();
 
@@ -558,24 +617,28 @@ int main() {
             target_angle_knee = 0;
             target_angle_ankle = 0;
         }
+        /*==========================================================================================*/
+        // 原始微分（后向差分）
+        target_omega_knee = (target_angle_knee - last_target_angle_knee) / det_t;
+        target_omega_ankle = (target_angle_ankle - last_target_angle_ankle) / det_t;
+        
+		double filtered_omega_knee = omega_knee_filter.filter(target_omega_knee);
+		double filtered_omega_ankle = omega_ankle_filter.filter(target_omega_ankle);
 
-       
+        //记录更新的目标角度
+        fout7 << std::fixed << std::setprecision(6) << t << ',' << filtered_omega_knee << ',' << filtered_omega_ankle << '\n';
 
-        kvaser.GetPos(motor_knee, &current_angle_knee);//获取膝关节当前角度
-        kvaser.GetPos(motor_ankle, &current_angle_ankle);//获取踝关节当前角度
+        // 更新上次值
+        last_target_angle_knee = target_angle_knee;
+        last_target_angle_ankle = target_angle_ankle;
+        /*==========================================================================================*/
 
-        ////安全控制
-        //if (std::abs(target_angle_knee - current_angle_knee) > 20.0) { // 跟踪误差超过20度
-        //    kvaser.StopMotor(motor_knee);
-        //    std::cerr << "Tracking knee error too large! Emergency stop." << std::endl;
-        //    break;
-        //}
+        current_angle_knee = canManager.getKneePosition();
+        current_angle_ankle = canManager.getAnklePosition();
+        current_omega_knee = canManager.getKneeVelocity();
+        current_omega_ankle = canManager.getAnkleVelocity();
 
-        //if (std::abs(target_angle_ankle - current_angle_ankle) > 20.0) { // 跟踪误差超过20度
-        //    kvaser.StopMotor(motor_ankle);
-        //    std::cerr << "Tracking ankle error too large! Emergency stop." << std::endl;
-        //    break;
-        //}
+        /*==========================================================================================*/
 
         // 监控队列大小
         size_t qsize = g_consumer->queueSize();
@@ -585,9 +648,22 @@ int main() {
 
         //输出力矩计算
 
+        /*==========================================================================================*/
+
         //PID计算
-        Output_knee = PID_knee.computePosition(target_angle_knee, current_angle_knee, det_t);
-        Output_ankle = PID_ankle.computePosition(target_angle_ankle, current_angle_ankle, det_t);
+        //Output_knee = PID_knee.computePosition(target_angle_knee, current_angle_knee, det_t);
+        //Output_ankle = PID_ankle.computePosition(target_angle_ankle, current_angle_ankle, det_t);
+
+        /*==========================================================================================*/
+		
+        //RBF计算
+        Output_knee = knee_RBFcontroller.computeControl (target_angle_knee, target_omega_knee, target_alpha_knee, 
+                                                        det_t, current_angle_knee, current_omega_knee);
+		Output_ankle = ankle_RBFcontroller.computeControl(target_angle_ankle, target_omega_ankle, target_alpha_ankle,
+			                                            det_t, current_angle_ankle, current_omega_ankle);
+
+        /*==========================================================================================*/
+
         kvaser.SndTrqCmd(motor_knee, Output_knee);
         kvaser.SndTrqCmd(motor_ankle, Output_ankle);
 
@@ -599,8 +675,31 @@ int main() {
         fout6 << std::fixed << std::setprecision(6) << t << ',' << Output_ankle << '\n';//记录更新的输出力矩
         fout5 << std::fixed << std::setprecision(6) << t << ',' << current_angle_ankle << '\n';//记录更新的当前角度
 
-        //kvaser.GetTrq(motor_knee, &Trq);
-        //std::cout << "力矩值：" << Trq << std::endl;
+        static int print_cnt = 0;
+        if (++print_cnt >= 200) {
+            print_cnt = 0;
+            std::cout << "t=" << t << " f_hat=" << knee_RBFcontroller.getLastFhat() << std::endl;
+        }
+		//记录RBF控制器的各个组成部分
+        fout8 << std::fixed << std::setprecision(6) << t << ',' 
+                            << knee_RBFcontroller.getLast_u_equivalent() << ','
+                            << knee_RBFcontroller.getLast_u_compensation() << ','
+                            << knee_RBFcontroller.getLast_u_robust() << '\n';
+
+        /*==========================================================================================*/
+        //安全控制
+        if (std::abs(target_angle_knee - current_angle_knee) > 40.0) { // 跟踪误差超过40度
+            kvaser.StopMotor(motor_knee);
+            std::cerr << "Tracking knee error too large! Emergency stop." << std::endl;
+            break;
+        }
+
+        if (std::abs(target_angle_ankle - current_angle_ankle) > 40.0) { // 跟踪误差超过40度
+            kvaser.StopMotor(motor_ankle);
+            std::cerr << "Tracking ankle error too large! Emergency stop." << std::endl;
+            break;
+        }
+        /*==========================================================================================*/
 
         num++;
 
@@ -619,6 +718,8 @@ int main() {
     }
 
     timeEndPeriod(1);//关闭1ms粒度
+
+	canManager.stop();//停止异步CAN管理器
 
     kvaser.SndPosCmd(motor_knee, 0);
     kvaser.SndPosCmd(motor_ankle, 0);
@@ -647,6 +748,8 @@ int main() {
     fout4.close();
     fout5.close();
     fout6.close();
+    fout7.close();
+    fout8.close();
 
     // 停止服务器
     if (tcpServer) {

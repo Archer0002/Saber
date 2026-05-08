@@ -25,6 +25,7 @@ set(SRC
     "Src/Kvaser_CPP/kvaser.cpp"
     "Src/Kvaser_CPP/KvaserLeg.cpp"
     "Src/Kvaser_CPP/highprecisiontimer.cpp"
+    "SRC/Kvaser_CPP/AsyncCANManager.cpp"
     "Src/Controller_CPP/PIDcontrol.cpp"
     "Src/Controller_CPP/RBFNetwork.cpp"
     "Src/Controller_CPP/RBFAdaptiveController.cpp"

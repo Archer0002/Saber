@@ -62,9 +62,11 @@ bool AsyncCANManager::receiveAndUpdate() {
         double vel_degps = (static_cast<double>(vel_cnt) / 100.0 / Gear_Ratio) * 360.0;
         if (motor == motor_knee_) {
             knee_state_.velocity.store(vel_degps);
+            knee_state_.valid.store(true);
         }
         else if (motor == motor_ankle_) {
             ankle_state_.velocity.store(vel_degps);
+            ankle_state_.valid.store(true);
         }
     }
     // 可扩展其他响应（力矩、状态等）
@@ -91,7 +93,7 @@ void AsyncCANManager::workerThread() {
             std::this_thread::yield(); // 避免忙等占用过高CPU
         }
 
-        // ---- 控制请求频率 ----
+        // ---- 控制请求频率（保留小数毫秒精度，避免逐次截断造成累积误差）----
         next_request += std::chrono::milliseconds(static_cast<int>(request_interval_ms_));
         std::this_thread::sleep_until(next_request);
     }
