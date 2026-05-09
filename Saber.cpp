@@ -117,7 +117,7 @@ unique_ptr<SensorDataConsumer> g_consumer;
 // 文件写入相关（在消费者线程中使用，无需额外锁）
 ofstream g_csvFile;
 once_flag g_fileInitFlag;
-const char* CSV_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\传感器数据\sensor_data_phase_14.csv)";//保存数据的路径
+const char* CSV_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\传感器数据\sensor_data_phase_16.csv)";//保存数据的路径
 //const wchar_t* CSV_PATH = LR"(D:\Robotic\下肢假肢\毕业设计\传感器\数据\sensor_data.csv)";//保存数据的路径,使用宽字符路径，防止中文编码错误
 const char* Knee_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\映射的DMP相位轨迹\phase_knee_pro.csv)";
 const char* Ankle_PATH = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\映射的DMP相位轨迹\phase_ankle_pro.csv)";
@@ -310,16 +310,16 @@ std::string getCurrentTimestamp() {
 }
 
 
-const char* kCsvPath_target_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_knee_data_14.csv)";   // 生成的目标数据集
-const char* kCsvPath_test_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_knee_14.csv)";   // 生成的测试数据集
-const char* kCsvPath_Torque_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_knee_14.csv)";   // 生成力矩数据集
+const char* kCsvPath_target_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_knee_data_16.csv)";   // 生成的目标数据集
+const char* kCsvPath_test_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_knee_16.csv)";   // 生成的测试数据集
+const char* kCsvPath_Torque_knee = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_knee_16.csv)";   // 生成力矩数据集
 
-const char* kCsvPath_target_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_ankle_data_14.csv)";   // 生成的目标数据集
-const char* kCsvPath_test_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_ankle_14.csv)";   // 生成的测试数据集
-const char* kCsvPath_Torque_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_ankle_14.csv)";   // 生成力矩数据集
+const char* kCsvPath_target_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\gait_ankle_data_16.csv)";   // 生成的目标数据集
+const char* kCsvPath_test_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\test_data_ankle_16.csv)";   // 生成的测试数据集
+const char* kCsvPath_Torque_ankle = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Torque_data_ankle_16.csv)";   // 生成力矩数据集
 
-const char* kCsvPath_Differentiator = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Differentiator_4.csv)";   // 记录后向差分所得出的角速度和角加速度数据集
-const char* kCsvPath_ControlValue = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\ControlValue_2.csv)";   // 记录控制器控制量的各个组成部分的数据集
+const char* kCsvPath_Differentiator = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\Differentiator_6.csv)";   // 记录后向差分所得出的角速度和角加速度数据集
+const char* kCsvPath_ControlValue = R"(D:\Robotic\下肢假肢\毕业设计\系统集成\数据绘图点集\数据点列表\控制系统数据集\ControlValue_4.csv)";   // 记录控制器控制量的各个组成部分的数据集
 
 
 /*===================================================================================================*/
@@ -466,7 +466,7 @@ int main() {
     fout5 << "t,y\n";
     fout6 << "t,y\n";
     fout7 << "t,omega_knee,omega_ankle\n";
-    fout8 << "t,u_equivalent,u_compensation,u_robust\n";
+    fout8 << "t,u_equivalent_knee,u_compensation_knee,u_robust_knee,u_equivalent_ankle,u_compensation_ankle,u_robust_ankle\n";
 
     /*==========================================================================================*/
 
@@ -507,7 +507,7 @@ int main() {
     RBFAdaptiveController ankle_RBFcontroller(15,     // RBF隐层节点数
         2.0,   // 滑模增益 k
         1.0,   // 滑模面系数 lambda
-        0.2,    // 自适应学习率 gamma
+        0.15,    // 自适应学习率 gamma
         1.0,    // 鲁棒项增益 eta
         0.2,    // 饱和函数边界层 phi
 		15,     // 角度最大值（用于输入归一化）
@@ -684,7 +684,10 @@ int main() {
         fout8 << std::fixed << std::setprecision(6) << t << ',' 
                             << knee_RBFcontroller.getLast_u_equivalent() << ','
                             << knee_RBFcontroller.getLast_u_compensation() << ','
-                            << knee_RBFcontroller.getLast_u_robust() << '\n';
+                            << knee_RBFcontroller.getLast_u_robust() << ','
+                            << ankle_RBFcontroller.getLast_u_equivalent() << ','
+                            << ankle_RBFcontroller.getLast_u_compensation() << ','
+                            << ankle_RBFcontroller.getLast_u_robust() << '\n';
 
         /*==========================================================================================*/
         //安全控制
